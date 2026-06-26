@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HabitFlow — Трекер привычек</title>
+
+    <style>
+        /* ============================================================
+           ГЛОБАЛЬНЫЕ СТИЛИ — ЗЕЛЁНАЯ ТЕМА
+           ============================================================ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #e8f5e9 0%, #a5d6a7 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 500px;
+            background: white;
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(46, 125, 50, 0.2);
+            padding: 25px 25px 30px;
+            min-height: 600px;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        /* ============================================================
+           НАВИГАЦИЯ
+           ============================================================ */
+        .nav-tabs {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 20px;
+            background: #e8f5e9;
+            border-radius: 16px;
+            padding: 5px;
+        }
+
+        .nav-tab {
+            flex: 1;
+            padding: 10px 8px;
+            border: none;
+            border-radius: 12px;
+            background: transparent;
+            font-size: 13px;
+            font-weight: 600;
+            color: #558b2f;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .nav-tab:hover {
+            background: rgba(76, 175, 80, 0.12);
+        }
+
+        .nav-tab.active {
+            background: linear-gradient(135deg, #43a047, #2e7d32);
+            color: white;
+            box-shadow: 0 4px 12px rgba(46, 125, 50, 0.3);
+        }
+
+        /* ============================================================
+           СТРАНИЦЫ
+           ============================================================ */
+        .page {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ============================================================
+           ОБЩИЕ ЭЛЕМЕНТЫ
+           ============================================================ */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e8f5e9;
+        }
+
+        .page-header h1 {
+            font-size: 24px;
+            color: #1b5e20;
+        }
+
+        .page-header .stats-badge {
+            background: linear-gradient(135deg, #43a047, #2e7d32);
+            color: white;
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        /* ============================================================
+           СПИСОК ПРИВЫЧЕК
+           ============================================================ */
+        .habits-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+            min-height: 200px;
+        }
+
+        .habit-item {
+            background: #ffffff;
+            padding: 14px 16px;
+            border-radius: 14px;
+            border: 2px solid #e8f5e9;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.25s ease;
+            cursor: pointer;
+        }
+
+        .habit-item:hover {
+            border-color: #66bb6a;
+            box-shadow: 0 6px 16px rgba(46, 125, 50, 0.12);
+            transform: translateY(-2px);
+        }
+
+        .habit-item.done {
+            background: #f1f8e9;
+            border-color: #66bb6a;
+            opacity: 0.85;
+        }
+
+        .habit-item.done .habit-name {
+            text-decoration: line-through;
+            color: #7f8c8d;
+        }
+
+        .habit-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .habit-icon {
+            font-size: 22px;
+            width: 40px;
+            height: 40px;
+            background: #e8f5e9;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .habit-info {
+            flex: 1;
+        }
+
+        .habit-name {
+            font-size: 16px;
+            font-weight: 500;
+            color: #1b5e20;
+        }
+
+        .habit-frequency {
+            font-size: 12px;
+            color: #81c784;
+            display: block;
+            margin-top: 2px;
+        }
+
+        .habit-check {
+            background: none;
+            border: none;
+            font-size: 26px;
+            cursor: pointer;
+            transition: 0.2s;
+            padding: 4px 8px;
+            border-radius: 10px;
+            min-width: 44px;
+            text-align: center;
+        }
+
+        .habit-check:hover {
+            transform: scale(1.2);
+            background: rgba(76, 175, 80, 0.1);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 50px 20px;
+            color: #81c784;
+        }
+
+        .empty-state .icon {
+            font-size: 56px;
+            margin-bottom: 12px;
+        }
+
+        .empty-state p {
+            font-size: 16px;
+            font-weight: 500;
+            color: #1b5e20;
+        }
+
+        .empty-state .sub {
+            font-size: 13px;
+            margin-top: 4px;
+            color: #81c784;
+        }
+
+        /* ============================================================
+           КНОПКИ
+           ============================================================ */
+        .add-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #43a047, #2e7d32);
+            color: white;
+            border: none;
+            border-radius: 14px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 16px rgba(46, 125, 50, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .add-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(46, 125, 50, 0.35);
+        }
+
+        .add-btn:active {
+            transform: scale(0.98);
+        }
+
+        .save-btn {
+            background: linear-gradient(135deg, #43a047, #2e7d32);
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 14px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(46, 125, 50, 0.25);
+        }
+
+        .save-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(46, 125, 50, 0.35);
+        }
+
+        .cancel-btn {
+            background: transparent;
+            color: #e53935;
+            border: 2px solid #e53935;
+            padding: 14px;
+            border-radius: 14px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .cancel-btn:hover {
+            background: #e53935;
+            color: white;
+        }
+
+        /* ============================================================
+           ФОРМА
+           ============================================================ */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: #1b5e20;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #c8e6c9;
+            border-radius: 14px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: #fafffe;
+            font-family: inherit;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #43a047;
+            background: #ffffff;
+            box-shadow: 0 0 0 4px rgba(76, 175, 80, 0.12);
+        }
+
+        .form-group .hint {
+            display: block;
+            font-size: 12px;
+            color: #81c784;
+            margin-top: 4px;
+        }
+
+        .form-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        /* ============================================================
+           ДЕТАЛИ
+           ============================================================ */
+        .detail-card {
+            background: #f1f8e9;
+            border-radius: 18px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid #c8e6c9;
+        }
+
+        .detail-card h2 {
+            font-size: 20px;
+            color: #1b5e20;
+            margin-bottom: 6px;
+        }
+
+        .detail-status {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .detail-status.done {
+            color: #43a047;
+        }
+        .detail-status.pending {
+            color: #e53935;
+        }
+
+        .detail-frequency {
+            font-size: 14px;
+            color: #81c784;
+        }
+
+        .detail-date {
+            font-size: 13px;
+            color: #a5d6a7;
+            margin-top: 4px;
+        }
+
+        .progress-section {
+            background: #f1f8e9;
+            border-radius: 18px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid #c8e6c9;
+        }
+
+        .progress-section h3 {
+            color: #1b5e20;
+            margin-bottom: 14px;
+            font-size: 15px;
+        }
+
+        .week-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+
+        .day-box {
+            background: #e8f5e9;
+            border-radius: 10px;
+            padding: 8px 0;
+            text-align: center;
+            font-size: 12px;
+            font-weight: 600;
+            color: #1b5e20;
+            transition: 0.2s;
+        }
+
+        .day-box.done {
+            background: linear-gradient(135deg, #66bb6a, #43a047);
+            color: white;
+        }
+
+        .day-box.today {
+            border: 2px solid #43a047;
+        }
+
+        .progress-stats {
+            text-align: center;
+            font-weight: 500;
+            color: #1b5e20;
+            font-size: 14px;
+        }
+
+        .detail-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .edit-btn,
+        .delete-btn {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 14px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .edit-btn {
+            background: linear-gradient(135deg, #43a047, #2e7d32);
+            color: white;
+        }
+
+        .edit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(46, 125, 50, 0.3);
+        }
+
+        .delete-btn {
+            background: #e53935;
+            color: white;
+        }
+
+        .delete-btn:hover {
+            background: #c62828;
+            transform: translateY(-2px);
+        }
+
+        /* ============================================================
+           ПРОФИЛЬ (РАБОТАЕТ!)
+           ============================================================ */
+        .avatar-section {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .avatar-circle {
+            width: 90px;
+            height: 90px;
+            background: linear-gradient(135deg, #a5d6a7, #66bb6a);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            margin: 0 auto 10px;
+            box-shadow: 0 8px 20px rgba(46, 125, 50, 0.15);
+            border: 3px solid #43a047;
+        }
+
+        .avatar-section h2 {
+            color: #1b5e20;
+            font-size: 20px;
+        }
+
+        .user-email {
+            color: #81c784;
+            font-size: 14px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: #f1f8e9;
+            border-radius: 14px;
+            padding: 16px 10px;
+            text-align: center;
+            border: 1px solid #c8e6c9;
+            transition: 0.2s;
+        }
+
+        .stat-card:hover {
+            border-color: #66bb6a;
+            transform: translateY(-2px);
+        }
+
+        .stat-number {
+            display: block;
+            font-size: 28px;
+            font-weight: 700;
+            color: #2e7d32;
+        }
+
+        .stat-label {
+            display: block;
+            font-size: 12px;
+            color: #81c784;
+            margin-top: 4px;
+        }
+
+        .info-box {
+            background: #fff8e1;
+            border-radius: 14px;
+            padding: 14px 18px;
+            border-left: 4px solid #ffb300;
+            color: #1b5e20;
+            font-size: 14px;
+        }
+
+        /* ============================================================
+           ТОСТ
+           ============================================================ */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #1b5e20;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 500;
+            opacity: 0;
+            transition: all 0.4s ease;
+            z-index: 999;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+            max-width: 90%;
+            text-align: center;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .toast.success {
+            background: #2e7d32;
+        }
+
+        .toast.error {
+            background: #c62828;
+        }
+
+        .toast.info {
+            background: #4A90E2;
+        }
+
+        /* ============================================================
+           АДАПТИВНОСТЬ
+           ============================================================ */
+        @media (max-width: 550px) {
+            .app-container {
+                padding: 16px 16px 20px;
+                border-radius: 20px;
+            }
+
+            .page-header h1 {
+                font-size: 20px;
+            }
+
+            .habit-item {
+                padding: 12px 14px;
+            }
+
+            .habit-name {
+                font-size: 14px;
+            }
+
+            .habit-icon {
+                width: 34px;
+                height: 34px;
+                font-size: 18px;
+            }
+
+            .nav-tab {
+                font-size: 11px;
+                padding: 8px 4px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .week-grid {
+                gap: 4px;
+            }
+
+            .day-box {
+                font-size: 10px;
+                padding: 6px 0;
+            }
+
+            .detail-actions {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .nav-tab {
+                font-size: 10px;
+                padding: 6px 2px;
+            }
+
+            .habit-check {
+                font-size: 20px;
+                min-width: 34px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ================================================================
+     ТОСТ
+     ================================================================ -->
+<div class="toast" id="toast"></div>
+
+<!-- ================================================================
+     ПРИЛОЖЕНИЕ
+     ================================================================ -->
+<div class="app-container">
+
+    <!-- НАВИГАЦИЯ -->
+    <div class="nav-tabs">
+        <button class="nav-tab active" data-page="page-home" onclick="switchPage('page-home')">🏠 Главная</button>
+        <button class="nav-tab" data-page="page-add" onclick="switchPage('page-add')">➕ Добавить</button>
+        <button class="nav-tab" data-page="page-detail" onclick="switchPage('page-detail')">📊 Детали</button>
+        <button class="nav-tab" data-page="page-profile" onclick="switchPage('page-profile')">👤 Профиль</button>
+    </div>
+
+    <!-- ============================================================
+         СТРАНИЦА 1: ГЛАВНАЯ
+         ============================================================ -->
+    <div class="page active" id="page-home">
+        <div class="page-header">
+            <h1>🌱 Мои привычки</h1>
+            <span class="stats-badge" id="totalBadge">0</span>
+        </div>
+
+        <div class="habits-list" id="habitsList">
+            <!-- JavaScript вставит привычки -->
+        </div>
+
+        <button class="add-btn" onclick="switchPage('page-add')">
+            ➕ Добавить привычку
+        </button>
+    </div>
+
+    <!-- ============================================================
+         СТРАНИЦА 2: ДОБАВЛЕНИЕ
+         ============================================================ -->
+    <div class="page" id="page-add">
+        <div class="page-header">
+            <h1>🌱 Новая привычка</h1>
+            <button style="background:transparent; border:none; font-size:20px; cursor:pointer;" onclick="switchPage('page-home')">✕</button>
+        </div>
+
+        <form id="addForm" onsubmit="addHabit(event)">
+            <div class="form-group">
+                <label for="habitName">Название привычки</label>
+                <input type="text" id="habitName" placeholder="Например: Медитация 10 минут" required />
+                <span class="hint">Введите название, которое будет мотивировать вас</span>
+            </div>
+
+            <div class="form-group">
+                <label for="habitFrequency">Частота</label>
+                <select id="habitFrequency">
+                    <option value="Ежедневно">Ежедневно</option>
+                    <option value="Еженедельно">Еженедельно</option>
+                    <option value="Ежемесячно">Ежемесячно</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="habitIcon">Иконка (эмодзи)</label>
+                <input type="text" id="habitIcon" placeholder="💪" maxlength="2" value="⭐" />
+                <span class="hint">Можно вставить любой эмодзи</span>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="save-btn">✅ Сохранить привычку</button>
+                <button type="button" class="cancel-btn" onclick="switchPage('page-home')">✕ Отмена</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- ============================================================
+         СТРАНИЦА 3: ДЕТАЛИ
+         ============================================================ -->
+    <div class="page" id="page-detail">
+        <div class="page-header">
+            <h1>📊 Детали привычки</h1>
+            <button style="background:transparent; border:none; font-size:20px; cursor:pointer;" onclick="switchPage('page-home')">✕</button>
+        </div>
+
+        <div class="detail-card" id="detailCard">
+            <h2 id="detailName">Название привычки</h2>
+            <div class="detail-status" id="detailStatus">Статус: Не выполнена</div>
+            <div class="detail-frequency" id="detailFrequency">Частота: Ежедневно</div>
+            <div class="detail-date" id="detailDate">Создана: сегодня</div>
+        </div>
+
+        <div class="progress-section">
+            <h3>📈 Прогресс за неделю</h3>
+            <div class="week-grid" id="weekGrid"></div>
+            <div class="progress-stats" id="progressStats">Выполнено: 0 из 7 дней</div>
+        </div>
+
+        <div class="detail-actions">
+            <button class="edit-btn" onclick="editHabit()">✏️ Редактировать</button>
+            <button class="delete-btn" onclick="deleteHabit()">🗑️ Удалить</button>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         СТРАНИЦА 4: ПРОФИЛЬ (РАБОТАЕТ!)
+         ============================================================ -->
+    <div class="page" id="page-profile">
+        <div class="page-header">
+            <h1>👤 Мой профиль</h1>
+            <button style="background:transparent; border:none; font-size:20px; cursor:pointer;" onclick="switchPage('page-home')">✕</button>
+        </div>
+
+        <div class="avatar-section">
+            <div class="avatar-circle" id="avatarEmoji">🌱</div>
+            <h2 id="profileName">Анна</h2>
+            <span class="user-email" id="profileEmail">anna@example.com</span>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <span class="stat-number" id="statTotal">0</span>
+                <span class="stat-label">📋 Всего привычек</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number" id="statDone">0</span>
+                <span class="stat-label">✅ Выполнено</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number" id="statStreak">0</span>
+                <span class="stat-label">🔥 Дней подряд</span>
+            </div>
+        </div>
+
+        <div class="info-box">
+            💡 <strong>Совет:</strong> Начните с 2–3 привычек, чтобы не перегружать себя. Маленькие шаги ведут к большим результатам!
+        </div>
+    </div>
+
+</div>
+
+<!-- ================================================================
+     JAVASCRIPT — ВСЯ ЛОГИКА
+     ================================================================ -->
+<script>
+    // ================================================================
+    // 1. ДАННЫЕ
+    // ================================================================
+
+    let habits = [];
+    let currentHabitId = null;
+
+    function loadData() {
+        const saved = localStorage.getItem('habitflow_data');
+        if (saved) {
+            try {
+                habits = JSON.parse(saved);
+                // Убедимся, что у всех есть поле done
+                habits = habits.map(h => ({ ...h, done: h.done || false }));
+                return;
+            } catch (e) {
+                habits = [];
+            }
+        }
+        habits = [
+            { id: 1, name: 'Сделать зарядку', done: false, frequency: 'Ежедневно', icon: '💪', createdAt: Date.now() - 86400000 * 2 },
+            { id: 2, name: 'Прочитать 10 страниц', done: false, frequency: 'Ежедневно', icon: '📖', createdAt: Date.now() - 86400000 * 1 },
+            { id: 3, name: 'Пить 2 литра воды', done: true, frequency: 'Ежедневно', icon: '💧', createdAt: Date.now() },
+        ];
+        saveData();
+    }
+
+    function saveData() {
+        localStorage.setItem('habitflow_data', JSON.stringify(habits));
+    }
+
+    // ================================================================
+    // 2. ТОСТ
+    // ================================================================
+
+    let toastTimeout = null;
+
+    function showToast(message, type = 'info') {
+        const toast = document.getElementById('toast');
+        toast.textContent = message;
+        toast.className = 'toast ' + type;
+        clearTimeout(toastTimeout);
+        setTimeout(() => toast.classList.add('show'), 10);
+        toastTimeout = setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    // ================================================================
+    // 3. НАВИГАЦИЯ
+    // ================================================================
+
+    function switchPage(pageId) {
+        // Скрыть все страницы
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        // Показать нужную
+        const target = document.getElementById(pageId);
+        if (target) target.classList.add('active');
+
+        // Обновить вкладки
+        document.querySelectorAll('.nav-tab').forEach(tab => {
+            tab.classList.remove('active');
+            if (tab.dataset.page === pageId) tab.classList.add('active');
+        });
+
+        // Обновить данные на страницах
+        if (pageId === 'page-home') renderHabits();
+        if (pageId === 'page-profile') updateProfile();
+        if (pageId === 'page-detail' && currentHabitId !== null) renderDetail(currentHabitId);
+    }
+
+    // ================================================================
+    // 4. ГЛАВНАЯ — ОТРИСОВКА
+    // ================================================================
+
+    function renderHabits() {
+        const container = document.getElementById('habitsList');
+        const badge = document.getElementById('totalBadge');
+
+        if (habits.length === 0) {
+            container.innerHTML = `
+                <div class="empty-state">
+                    <div class="icon">🌱</div>
+                    <p>У вас пока нет привычек</p>
+                    <div class="sub">Нажмите «Добавить привычку», чтобы начать!</div>
+                </div>
+            `;
+            badge.textContent = '0';
+            return;
+        }
+
+        badge.textContent = habits.length;
+
+        // Сортируем: невыполненные сверху
+        const sorted = [...habits].sort((a, b) => {
+            if (a.done === b.done) return 0;
+            return a.done ? 1 : -1;
+        });
+
+        container.innerHTML = '';
+        sorted.forEach(habit => {
+            const div = document.createElement('div');
+            div.className = 'habit-item' + (habit.done ? ' done' : '');
+            div.setAttribute('data-id', habit.id);
+
+            div.innerHTML = `
+                <div class="habit-left">
+                    <div class="habit-icon">${habit.icon || '⭐'}</div>
+                    <div class="habit-info">
+                        <span class="habit-name">${escapeHtml(habit.name)}</span>
+                        <span class="habit-frequency">${habit.frequency || 'Ежедневно'}</span>
+                    </div>
+                </div>
+                <button class="habit-check" onclick="toggleHabit(${habit.id}, event)">${habit.done ? '✅' : '⭕'}</button>
+            `;
+
+            // Клик по карточке → детали
+            div.addEventListener('click', function(e) {
+                if (e.target.closest('.habit-check')) return;
+                currentHabitId = habit.id;
+                renderDetail(habit.id);
+                switchPage('page-detail');
+            });
+
+            container.appendChild(div);
+        });
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    // ================================================================
+    // 5. ПЕРЕКЛЮЧЕНИЕ СТАТУСА
+    // ================================================================
+
+    function toggleHabit(id, event) {
+        event.stopPropagation();
+        const habit = habits.find(h => h.id === id);
+        if (habit) {
+            habit.done = !habit.done;
+            saveData();
+            renderHabits();
+            updateProfile(); // ← ОБНОВЛЯЕМ ПРОФИЛЬ!
+            showToast(habit.done ? '✅ Отлично! Привычка выполнена!' : '⭕ Статус сброшен', habit.done ? 'success' : 'info');
+        }
+    }
+
+    // ================================================================
+    // 6. ДОБАВЛЕНИЕ
+    // ================================================================
+
+    function addHabit(event) {
+        event.preventDefault();
+
+        const nameInput = document.getElementById('habitName');
+        const frequencySelect = document.getElementById('habitFrequency');
+        const iconInput = document.getElementById('habitIcon');
+
+        const name = nameInput.value.trim();
+        if (name === '') {
+            showToast('❌ Пожалуйста, введите название привычки!', 'error');
+            nameInput.style.borderColor = '#e53935';
+            nameInput.focus();
+            return;
+        }
+
+        const newHabit = {
+            id: Date.now(),
+            name: name,
+            done: false,
+            frequency: frequencySelect.value || 'Ежедневно',
+            icon: iconInput.value.trim() || '⭐',
+            createdAt: Date.now()
+        };
+
+        habits.push(newHabit);
+        saveData();
+
+        nameInput.value = '';
+        nameInput.style.borderColor = '#c8e6c9';
+        iconInput.value = '⭐';
+
+        showToast('✅ Привычка успешно добавлена!', 'success');
+        renderHabits();
+        updateProfile(); // ← ОБНОВЛЯЕМ ПРОФИЛЬ!
+        switchPage('page-home');
+    }
+
+    // ================================================================
+    // 7. ДЕТАЛИ
+    // ================================================================
+
+    function renderDetail(id) {
+        const habit = habits.find(h => h.id === id);
+        if (!habit) {
+            showToast('❌ Привычка не найдена', 'error');
+            switchPage('page-home');
+            return;
+        }
+
+        currentHabitId = id;
+
+        document.getElementById('detailName').textContent = (habit.icon || '⭐') + ' ' + habit.name;
+
+        const statusEl = document.getElementById('detailStatus');
+        statusEl.textContent = habit.done ? '✅ Выполнена' : '⭕ Не выполнена';
+        statusEl.className = 'detail-status ' + (habit.done ? 'done' : 'pending');
+
+        document.getElementById('detailFrequency').textContent = 'Частота: ' + (habit.frequency || 'Ежедневно');
+
+        const date = new Date(habit.createdAt);
+        document.getElementById('detailDate').textContent = 'Создана: ' + date.toLocaleDateString('ru-RU');
+
+        renderWeekGrid(habit);
+    }
+
+    function renderWeekGrid(habit) {
+        const grid = document.getElementById('weekGrid');
+        const stats = document.getElementById('progressStats');
+
+        const days = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+        const today = new Date().getDay();
+        const startDay = today === 0 ? 6 : today - 1;
+
+        let doneCount = 0;
+        grid.innerHTML = '';
+
+        for (let i = 0; i < 7; i++) {
+            const dayIndex = (startDay + i) % 7;
+            const dayName = days[dayIndex];
+
+            const box = document.createElement('div');
+            box.className = 'day-box';
+
+            // Демо-данные
+            const isDone = (i < 4 && habit.done) || (i === 2 && habit.done);
+            if (isDone) {
+                box.classList.add('done');
+                doneCount++;
+            }
+            if (i === 0) box.classList.add('today');
+
+            box.textContent = dayName;
+            grid.appendChild(box);
+        }
+
+        const displayDone = habit.done ? 4 : 1;
+        stats.textContent = `Выполнено: ${displayDone} из 7 дней (демо-данные)`;
+    }
+
+    // ================================================================
+    // 8. РЕДАКТИРОВАНИЕ И УДАЛЕНИЕ
+    // ================================================================
+
+    function editHabit() {
+        if (currentHabitId === null) {
+            showToast('❌ Выберите привычку для редактирования', 'error');
+            return;
+        }
+        const habit = habits.find(h => h.id === currentHabitId);
+        if (!habit) return;
+
+        document.getElementById('habitName').value = habit.name;
+        document.getElementById('habitFrequency').value = habit.frequency || 'Ежедневно';
+        document.getElementById('habitIcon').value = habit.icon || '⭐';
+
+        habits = habits.filter(h => h.id !== currentHabitId);
+        saveData();
+
+        showToast('✏️ Редактируйте привычку и сохраните', 'info');
+        document.querySelector('#page-add .page-header h1').textContent = '✏️ Редактирование';
+        switchPage('page-add');
+    }
+
+    function deleteHabit() {
+        if (currentHabitId === null) {
+            showToast('❌ Выберите привычку для удаления', 'error');
+            return;
+        }
+
+        const habit = habits.find(h => h.id === currentHabitId);
+        if (!habit) return;
+
+        if (confirm(`Удалить привычку "${habit.name}"?`)) {
+            habits = habits.filter(h => h.id !== currentHabitId);
+            saveData();
+            currentHabitId = null;
+            showToast('🗑️ Привычка удалена', 'info');
+            renderHabits();
+            updateProfile(); // ← ОБНОВЛЯЕМ ПРОФИЛЬ!
+            switchPage('page-home');
+        }
+    }
+
+    // ================================================================
+    // 9. ПРОФИЛЬ — ТЕПЕРЬ ТОЧНО РАБОТАЕТ!
+    // ================================================================
+
+    function updateProfile() {
+        console.log('🔄 Обновление профиля...');
+
+        const total = habits.length;
+        const doneCount = habits.filter(h => h.done).length;
+
+        // Обновляем числа
+        document.getElementById('statTotal').textContent = total;
+        document.getElementById('statDone').textContent = doneCount;
+
+        // Считаем "серию"
+        let streak = 0;
+        if (doneCount > 0) {
+            // Чем больше выполненных, тем длиннее серия
+            streak = Math.min(doneCount * 2, 15);
+        }
+        document.getElementById('statStreak').textContent = streak;
+
+        // Меняем аватар
+        const avatarEmoji = document.getElementById('avatarEmoji');
+        if (total === 0) {
+            avatarEmoji.textContent = '🌱';
+        } else if (doneCount === total && total > 0) {
+            avatarEmoji.textContent = '🏆';
+        } else if (doneCount > 0) {
+            avatarEmoji.textContent = '😊';
+        } else {
+            avatarEmoji.textContent = '🌱';
+        }
+
+        // Имя пользователя
+        document.getElementById('profileName').textContent = 'Анна';
+        document.getElementById('profileEmail').textContent = 'anna@example.com';
+
+        console.log(`📊 Всего: ${total}, Выполнено: ${doneCount}, Серия: ${streak}`);
+    }
+
+    // ================================================================
+    // 10. ЗАПУСК
+    // ================================================================
+
+    loadData();
+    renderHabits();
+    updateProfile();
+
+    console.log('🌿 HabitFlow загружен!');
+    console.log(`📊 Всего привычек: ${habits.length}`);
+
+    // ================================================================
+    // 11. АВТООБНОВЛЕНИЕ ПРИ ВОЗВРАТЕ
+    // ================================================================
+
+    document.addEventListener('visibilitychange', function() {
+        if (!document.hidden) {
+            const activePage = document.querySelector('.page.active');
+            if (activePage) {
+                const id = activePage.id;
+                if (id === 'page-home') renderHabits();
+                if (id === 'page-profile') updateProfile();
+                if (id === 'page-detail' && currentHabitId !== null) {
+                    renderDetail(currentHabitId);
+                }
+            }
+        }
+    });
+</script>
+
+</body>
+</html>
